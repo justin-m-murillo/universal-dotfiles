@@ -1,0 +1,80 @@
+version: 2
+blocks:
+  - type: prompt
+    alignment: left
+    newline: true
+    segments:
+      # The "Cap" Segment: Perfectly flush rounded edge
+      - type: text
+        style: plain
+        foreground: "#202748"
+        background: "transparent"
+        template: "\uE0B6"
+
+      # The OS Segment: Clean and simple with a bold color contrast
+      - type: os
+        style: plain
+        foreground: "#B79B5A"
+        background: "#202748"
+
+      # Name in Katakana - Style changed to 'diamond' with empty leading edge
+      - type: text
+        style: diamond
+        leading_diamond: "" 
+        trailing_diamond: "\uE0B0" # This connects seamlessly to the next part
+        foreground: "#B79B5A"
+        background: "#202748"
+        template: "{{ .UserName }}@{{ .HostName }} "
+
+      # Python Virtual Environment Segment
+      - type: python
+        style: diamond
+        leading_diamond: ""
+        trailing_diamond: "\uE0B0"
+        foreground: "#100e23"
+        background: "#4f6a88"
+        template: " \ue235 {{ if .Venv }}{{ .Venv }}{{ end }} "
+        properties:
+          display_mode: environment
+          fetch_version: false
+
+      # Current Folder
+      - type: path
+        style: diamond
+        leading_diamond: ""
+        trailing_diamond: "\uE0B0"
+        foreground: "#e2e2e6"
+        background: "#32394a"
+        template: " \uf114 {{ .Path }} "
+        properties:
+          style: full
+          folder_separator: " \uE0B1 "
+          max_depth: 3
+          enable_smart_path: true
+
+      # Git Repository Segment (Added)
+      - type: git
+        style: diamond
+        leading_diamond: ""
+        trailing_diamond: "\uE0B0"
+        foreground: "#202748"
+        background: "#B79B5A"
+        template: " {{ .HEAD }}{{ if or (.Staging.Changed) (.Working.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }} "
+        properties:
+          fetch_status: true
+          fetch_upstream_status: true
+
+  - type: prompt
+    alignment: left
+    newline: true
+    segments:
+      - type: text
+        style: plain
+        foreground: "#ffffff"
+        background: "transparent"
+        template: "\u203a "
+
+transient_prompt:
+  background: transparent
+  foreground: "#ffffff"
+  template: "\u203a "
