@@ -7,32 +7,32 @@ blocks:
       # The "Cap" Segment: Perfectly flush rounded edge
       - type: text
         style: plain
-        foreground: "#202748"
-        background: "transparent"
+        foreground: "#202748"     # Midnight blue
+        background: "transparent" # None (terminal background shows through)
         template: "\uE0B6"
 
       # The OS Segment: Clean and simple with a bold color contrast
       - type: os
         style: plain
-        foreground: "#B79B5A"
-        background: "#202748"
+        foreground: "#D7003F"     # Crimson
+        background: "#202748"     # Midnight blue
 
-      # Name in Katakana - Style changed to 'diamond' with empty leading edge
+      # UserName and HostName - Style changed to 'diamond' with empty leading edge
       - type: text
         style: diamond
         leading_diamond: "" 
         trailing_diamond: "\uE0B0" # This connects seamlessly to the next part
-        foreground: "#B79B5A"
-        background: "#202748"
-        template: "{{ .UserName }}@{{ .HostName }} "
+        foreground: "#D7003F"     # Crimson
+        background: "#202748"     # Midnight blue
+        template: " {{ .UserName }}@{{ .HostName }} "
 
       # Python Virtual Environment Segment
       - type: python
         style: diamond
         leading_diamond: ""
         trailing_diamond: "\uE0B0"
-        foreground: "#100e23"
-        background: "#4f6a88"
+        foreground: "#100e23"     # Near-black
+        background: "#4f6a88"     # Slate blue
         template: " \ue235 {{ if .Venv }}{{ .Venv }}{{ end }} "
         properties:
           display_mode: environment
@@ -43,8 +43,8 @@ blocks:
         style: diamond
         leading_diamond: ""
         trailing_diamond: "\uE0B0"
-        foreground: "#e2e2e6"
-        background: "#32394a"
+        foreground: "#e2e2e6"     # Light gray
+        background: "#32394a"     # Slate gray
         template: " \uf114 {{ .Path }} "
         properties:
           style: full
@@ -57,8 +57,8 @@ blocks:
         style: diamond
         leading_diamond: ""
         trailing_diamond: "\uE0B0"
-        foreground: "#202748"
-        background: "#B79B5A"
+        foreground: "#202748"     # Midnight blue
+        background: "#B79B5A"     # Gold
         template: " {{ .HEAD }}{{ if or (.Staging.Changed) (.Working.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }} "
         properties:
           fetch_status: true
@@ -70,11 +70,11 @@ blocks:
     segments:
       - type: text
         style: plain
-        foreground: "#ffffff"
-        background: "transparent"
+        foreground: "#ffffff"     # White
+        background: "transparent" # None (terminal background shows through)
         template: "\u203a "
 
 transient_prompt:
-  background: transparent
-  foreground: "#ffffff"
+  background: transparent         # None (terminal background shows through)
+  foreground: "#ffffff"           # White
   template: "\u203a "
