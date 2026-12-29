@@ -1,50 +1,68 @@
 version: 2
+
+# Values come from ~/.config/palette/colors.sh through exported variables.
+# Segments below refer to these names as p:<name>.
+palette:
+  text: "{{ .Env.UI_FG }}"
+  muted: "{{ .Env.UI_MUTED }}"
+  accent: "{{ .Env.UI_ACCENT }}"
+  surface: "{{ .Env.UI_SURFACE }}"
+  surface-alt: "{{ .Env.UI_SURFACE_ALT }}"
+  info: "{{ .Env.UI_INFO }}"
+  on-accent: "{{ .Env.UI_ON_ACCENT }}"
+  git-bg: "{{ .Env.UI_GIT_BG }}"
+  git-fg: "{{ .Env.UI_GIT_FG }}"
+  error: "{{ .Env.UI_ERROR }}"
+
 blocks:
   - type: prompt
     alignment: left
     newline: true
     segments:
-      # The "Cap" Segment: Perfectly flush rounded edge
+      # Rounded cap
       - type: text
         style: plain
-        foreground: "#202748"     # Midnight blue
-        background: "transparent" # None (terminal background shows through)
+        foreground: p:accent
+        background: transparent
         template: "\uE0B6"
 
-      # The OS Segment: Clean and simple with a bold color contrast
+      # OS icon: the one bright block
       - type: os
-        style: plain
-        foreground: "#D7003F"     # Crimson
-        background: "#202748"     # Midnight blue
+        style: diamond
+        leading_diamond: ""
+        trailing_diamond: "\uE0B0"
+        foreground: p:on-accent
+        background: p:accent
+        template: "{{ .Icon }} "
 
-      # UserName and HostName - Style changed to 'diamond' with empty leading edge
+      # UserName and HostName
       - type: text
         style: diamond
-        leading_diamond: "" 
-        trailing_diamond: "\uE0B0" # This connects seamlessly to the next part
-        foreground: "#D7003F"     # Crimson
-        background: "#202748"     # Midnight blue
+        leading_diamond: ""
+        trailing_diamond: "\uE0B0"
+        foreground: p:text
+        background: p:surface
         template: " {{ .UserName }}@{{ .HostName }} "
 
-      # Python Virtual Environment Segment
+      # Python virtual environment
       - type: python
         style: diamond
         leading_diamond: ""
         trailing_diamond: "\uE0B0"
-        foreground: "#100e23"     # Near-black
-        background: "#4f6a88"     # Slate blue
+        foreground: p:text
+        background: p:info
         template: " \ue235 {{ if .Venv }}{{ .Venv }}{{ end }} "
         properties:
           display_mode: environment
           fetch_version: false
 
-      # Current Folder
+      # Current folder
       - type: path
         style: diamond
         leading_diamond: ""
         trailing_diamond: "\uE0B0"
-        foreground: "#e2e2e6"     # Light gray
-        background: "#32394a"     # Slate gray
+        foreground: p:text
+        background: p:surface-alt
         template: " \uf114 {{ .Path }} "
         properties:
           style: full
@@ -52,13 +70,13 @@ blocks:
           max_depth: 3
           enable_smart_path: true
 
-      # Git Repository Segment (Added)
+      # Git repository
       - type: git
         style: diamond
         leading_diamond: ""
         trailing_diamond: "\uE0B0"
-        foreground: "#202748"     # Midnight blue
-        background: "#B79B5A"     # Gold
+        foreground: p:git-fg
+        background: p:git-bg
         template: " {{ .HEAD }}{{ if or (.Staging.Changed) (.Working.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }} "
         properties:
           fetch_status: true
@@ -68,13 +86,16 @@ blocks:
     alignment: left
     newline: true
     segments:
+      # Accent normally, error color when the last command failed
       - type: text
         style: plain
-        foreground: "#ffffff"     # White
-        background: "transparent" # None (terminal background shows through)
+        foreground: p:accent
+        foreground_templates:
+          - "{{ if ne .Code 0 }}p:error{{ end }}"
+        background: transparent
         template: "\u203a "
 
 transient_prompt:
-  background: transparent         # None (terminal background shows through)
-  foreground: "#ffffff"           # White
+  background: transparent
+  foreground: p:muted
   template: "\u203a "

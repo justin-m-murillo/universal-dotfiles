@@ -1,7 +1,12 @@
 typeset -U path PATH
 
-export TERM=xterm-256color
 export PATH="$HOME/.local/bin:$PATH"
+
+# Load the shared color palette (must come before anything that uses it)
+source "$HOME/.config/palette/colors.sh"
+
+# Set comments in prompt to use muted color
+setopt interactive_comments
 
 # The following lines were added by compinstall
 
@@ -35,12 +40,29 @@ eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/preset1.omp.yaml)"
 #
 # Initialize zsh highlighting
 
-source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-ZSH_HIGHLIGHT_STYLES[command]='fg=#D7003F,bold'            # crimson, bold: valid commands
-ZSH_HIGHLIGHT_STYLES[alias]='fg=#4F6A88,bold'              # slate blue, bold: aliases
-ZSH_HIGHLIGHT_STYLES[builtin]='fg=#4F6A88'                 # slate blue: shell builtins (cd, echo)
-ZSH_HIGHLIGHT_STYLES[path]='fg=#E2E2E6'                    # light gray: existing file paths
-ZSH_HIGHLIGHT_STYLES[default]='fg=#E2E2E6'                 # light gray: arguments and other text
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#FF0000,underline' # bright red, underlined: mistyped commands
-
+for file in \
+  /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+do
+  if [ -r "$file" ]; then
+    source "$file"
+    break
+  fi
+done
+typeset -A ZSH_HIGHLIGHT_STYLES
+# Double quotes are required here so that $UI_... is expanded
+ZSH_HIGHLIGHT_STYLES[command]="fg=$UI_COMMAND,bold"               # valid commands
+ZSH_HIGHLIGHT_STYLES[alias]="fg=$UI_BUILTIN,bold"                 # aliases
+ZSH_HIGHLIGHT_STYLES[builtin]="fg=$UI_BUILTIN"                    # shell builtins (cd, echo)
+ZSH_HIGHLIGHT_STYLES[path]="fg=$UI_FG,underline"                  # existing file paths
+ZSH_HIGHLIGHT_STYLES[default]="fg=$UI_FG"                         # arguments and other text
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]="fg=$UI_STRING"      # 'strings'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]="fg=$UI_STRING"      # "strings"
+ZSH_HIGHLIGHT_STYLES[comment]="fg=$UI_MUTED"                      # comments
+ZSH_HIGHLIGHT_STYLES[unknown-token]="fg=$UI_ERROR,underline"      # mistyped commands
+ZSH_HIGHLIGHT_STYLES[precommand]="fg=$UI_COMMAND,underline"       # sudo
+ZSH_HIGHLIGHT_STYLES[reserved-word]="fg=$UI_BUILTIN"              # if, then, for
+ZSH_HIGHLIGHT_STYLES[function]="fg=$UI_COMMAND"                   # functions
+ZSH_HIGHLIGHT_STYLES[globbing]="fg=$UI_STRING"                    # *
 # End of zsh highlighting
+
