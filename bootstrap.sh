@@ -8,9 +8,9 @@ DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # 1. Packages
 if command -v apt >/dev/null; then
   sudo apt update
-  sudo apt install -y zsh zsh-syntax-highlighting git curl unzip
+  sudo apt install -y zsh zsh-syntax-highlighting git curl unzip less man-db neovim
 elif command -v pacman >/dev/null; then
-  sudo pacman -Syu --needed zsh zsh-syntax-highlighting git curl unzip
+  sudo pacman -Syu --needed zsh zsh-syntax-highlighting git curl unzip less man-db neovim
 else
   echo "Unsupported distro: this script needs apt or pacman" >&2
   exit 1
@@ -33,18 +33,15 @@ link() {
   ln -sfn "$1" "$2"
 }
 
-link "$DOTFILES/zshrc" "$HOME/.zshrc"
-link "$DOTFILES/colors.sh" "$HOME/.config/palette/colors.sh"
+link "$DOTFILES/zshrc"              "$HOME/.zshrc"
+link "$DOTFILES/kitty/kitty.conf"   "$HOME/.config/kitty/kitty.conf"
+link "$DOTFILES/fuzzel/fuzzel.ini"  "$HOME/.config/fuzzel/fuzzel.ini"
+link "$DOTFILES/nvim/init.lua"      "$HOME/.config/nvim/init.lua"
 
-# Run a loop to link every oh-my-posh theme file
-# *.omp.yaml is a glob: the shell expands it into a list of every matching file
-# basename strips the folders from a path, leaving just "preset1.omp.yaml" for example
-for theme in "$DOTFILES"/*.omp.yaml; do
-  [ -e "$theme" ] || continue
-  link "$theme" "$HOME/.config/oh-my-posh/$(basename "$theme")"
-done
+# 4. Generate the color files for every tool
+"$DOTFILES/theme/apply.sh"
 
-# 4. Make zsh the login shell
+# 5. Make zsh the login shell
 sudo chsh -s "$(command -v zsh)" "$(id -un)"
 
 echo "Done. Log out and back in."

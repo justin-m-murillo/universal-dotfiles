@@ -19,6 +19,8 @@ TARGETS=(
   "kitty.conf|$CONFIG/kitty/colors.conf"
   "hyprland.lua|$CONFIG/hypr/colors.lua"
   "fuzzel.ini|$CONFIG/fuzzel/colors.ini"
+  "prompt.omp.yaml|$CONFIG/oh-my-posh/prompt.omp.yaml"
+  "zsh-colors.zsh|$CONFIG/zsh/colors.zsh"
 )
 
 # 3. Replace every {{NAME}} in a template with the value of $NAME
