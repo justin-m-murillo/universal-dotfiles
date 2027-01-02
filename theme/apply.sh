@@ -21,6 +21,7 @@ TARGETS=(
   "fuzzel.ini|$CONFIG/fuzzel/colors.ini"
   "prompt.omp.yaml|$CONFIG/oh-my-posh/prompt.omp.yaml"
   "zsh-colors.zsh|$CONFIG/zsh/colors.zsh"
+  "waybar.css|$CONFIG/waybar/colors.css"
 )
 
 # 3. Replace every {{NAME}} in a template with the value of $NAME
@@ -60,6 +61,10 @@ done
 
 # 6. Ask running programs to reload (fine if they are not running)
 pkill -USR1 -x kitty 2>/dev/null || true
+if [[ -n "${WAYLAND_DISPLAY:-}" ]] && pkill -x waybar; then
+    sleep 0.5
+    setsid waybar >/dev/null 2>&1 &
+fi
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
   hyprctl reload >/dev/null || true
 fi

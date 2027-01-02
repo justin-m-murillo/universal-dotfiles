@@ -37,6 +37,8 @@ link "$DOTFILES/zshrc"              "$HOME/.zshrc"
 link "$DOTFILES/kitty/kitty.conf"   "$HOME/.config/kitty/kitty.conf"
 link "$DOTFILES/fuzzel/fuzzel.ini"  "$HOME/.config/fuzzel/fuzzel.ini"
 link "$DOTFILES/nvim/init.lua"      "$HOME/.config/nvim/init.lua"
+link "$DOTFILES/waybar/config.jsonc" "$HOME/.config/waybar/config.jsonc"
+link "$DOTFILES/waybar/style.css"   "$HOME/.config/waybar/style.css"
 
 # 4. Generate the color files for every tool
 "$DOTFILES/theme/apply.sh"

@@ -1,0 +1,36 @@
+// ~/.config/waybar/config.jsonc
+// What the bar shows. How it looks lives in style.css.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 0,
+
+    // No "output" setting, so the bar appears on every display
+    "modules-center": ["network", "clock", "pulseaudio"],
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip-format": "{:%A, %d %B %Y}"
+    },
+
+    "network": {
+        "interval": 10,
+        "format-ethernet": "󰈀  wired",
+        "format-wifi": "󰖩  {essid}",
+        "format-disconnected": "󰖪  offline",
+        "tooltip-format": "{ifname}: {ipaddr}",
+        "max-length": 24,
+        "align": 1      // right, so it sits against the clock
+    },
+
+    // Scroll to change the volume, click to mute
+    "pulseaudio": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "󰝟  muted",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "align": 0      // left, so it sits against the clock
+    }
+}
