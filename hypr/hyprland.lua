@@ -44,7 +44,7 @@ local menu        = "fuzzel"
 -- Or execute your favorite apps at launch like this:
 
 hl.on("hyprland.start", function () 
-    hl.exec_cmd("swaybg -i ~/wallpaper/moon-poppies-1440p.png -m fill")
+    hl.exec_cmd("~/.config/hypr/wallpaper.sh")
     hl.exec_cmd("waybar")
 end)
 

@@ -10,7 +10,41 @@ if command -v apt >/dev/null; then
   sudo apt update
   sudo apt install -y zsh zsh-syntax-highlighting git curl unzip less man-db neovim
 elif command -v pacman >/dev/null; then
-  sudo pacman -Syu --needed zsh zsh-syntax-highlighting git curl unzip less man-db neovim
+  COMMON=(zsh zsh-syntax-highlighting git curl unzip less man-db man-pages neovim openssh)
+  DESKTOP=(
+    hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+    kitty fuzzel waybar swaybg mako libnotify wl-clipboard firefox
+    ttf-jetbrains-mono-nerd
+    pipewire pipewire-pulse pipewire-jack wireplumber
+  )
+
+  # Hardware: depends on what this machine is
+  HARDWARE=()
+  VIRT="$(systemd-detect-virt || true)"   # "none" on a physical machine
+  case "$VIRT" in
+    vmware)   HARDWARE+=(open-vm-tools fuse3) ;;
+    oracle)   HARDWARE+=(virtualbox-guest-utils) ;;
+    kvm|qemu) HARDWARE+=(qemu-guest-agent) ;;
+    none)
+      HARDWARE+=(linux-firmware)
+      # 0x10de is NVIDIA's ID. nvidia-open needs a GTX 16 / RTX 20 series card or newer
+      if grep -qs 0x10de /sys/bus/pci/devices/*/vendor; then
+        HARDWARE+=(nvidia-open nvidia-utils egl-wayland)
+      fi
+      ;;
+  esac
+
+  sudo pacman -Syu --needed "${COMMON[@]}" "${DESKTOP[@]}" "${HARDWARE[@]}"
+
+  if [ "$VIRT" = vmware ]; then
+    sudo systemctl enable --now vmtoolsd
+    # Lets fstab mount VMware shared folders: fuse3 has no plain mount.fuse
+    if ! command -v mount.fuse >/dev/null; then
+      sudo ln -s /usr/bin/mount.fuse3 /usr/local/bin/mount.fuse
+    fi
+  elif [ "$VIRT" = oracle ]; then
+    sudo systemctl enable --now vboxservice
+  fi
 else
   echo "Unsupported distro: this script needs apt or pacman" >&2
   exit 1
@@ -44,6 +78,7 @@ link "$DOTFILES/waybar/style.css"   "$HOME/.config/waybar/style.css"
 if systemd-detect-virt --quiet; then MACHINE=vm; else MACHINE=desktop; fi
 link "$DOTFILES/hypr/hyprland.lua"              "$HOME/.config/hypr/hyprland.lua"
 link "$DOTFILES/hypr/machines/$MACHINE.lua"     "$HOME/.config/hypr/machine.lua"
+link "$DOTFILES/hypr/wallpaper.sh"              "$HOME/.config/hypr/wallpaper.sh"
 
 # 4. Generate the color files for every tool
 "$DOTFILES/theme/apply.sh"
