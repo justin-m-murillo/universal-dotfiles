@@ -40,6 +40,11 @@ link "$DOTFILES/nvim/init.lua"      "$HOME/.config/nvim/init.lua"
 link "$DOTFILES/waybar/config.jsonc" "$HOME/.config/waybar/config.jsonc"
 link "$DOTFILES/waybar/style.css"   "$HOME/.config/waybar/style.css"
 
+# Hyprland: shared config, plus the file for this kind of machine
+if systemd-detect-virt --quiet; then MACHINE=vm; else MACHINE=desktop; fi
+link "$DOTFILES/hypr/hyprland.lua"              "$HOME/.config/hypr/hyprland.lua"
+link "$DOTFILES/hypr/machines/$MACHINE.lua"     "$HOME/.config/hypr/machine.lua"
+
 # 4. Generate the color files for every tool
 "$DOTFILES/theme/apply.sh"
 
